@@ -1,0 +1,76 @@
+import os
+import discord
+import random
+from functions import gen_pass, gen_emoji, flip_coin, get_duck_image_url, get_daily_fact, get_daily_goal
+from settings import settings
+from discord.ext import commands
+import os
+from dailyfactlist import VideoList
+
+# la variabile intents contiene i permessi al bot
+intents = discord.Intents.default()
+# abilita il permesso a leggere i contenuti dei messaggi
+intents.message_content = True
+# crea un bot e passa gli indents
+bot = commands.Bot(command_prefix=settings["PREFIX"], intents=intents)
+
+
+@bot.event
+async def on_ready():
+    print(f"{bot.user} è in armonia!")
+
+@bot.command()
+async def password(ctx, length: int = 8):
+    await ctx.send("genero la tua password...")
+    if length < 8 or length > 20:
+        await ctx.send("la lunghezza deve essere tra 8 e 20")
+    await ctx.send("la tua password è: " + gen_pass(length))
+
+@bot.command()
+async def emoji(ctx):
+    await ctx.send("la tua emoji è: " + gen_emoji())
+
+@bot.command()
+async def coin(ctx):
+    await ctx.send(flip_coin())
+
+@bot.command()
+async def meme(ctx):
+    images = os.listdir("memes")
+    random_img = random.choice(images)
+    with open(f"memes/{random_img}", "rb") as f:
+        picture = discord.File(f)
+        await ctx.send(file=picture)
+    
+@bot.command('duck')
+async def duck(ctx):
+    '''Una volta chiamato il comando duck, il programma richiama la funzione get_duck_image_url'''
+    image_url = get_duck_image_url()
+    await ctx.send(image_url)
+
+@bot.command('dailyfact')
+async def dailyfact(ctx):
+    '''Una volta chiamato il comando dailyfact, il programma richiama la funzione get_daily_fact'''
+    fact = get_daily_fact()
+    await ctx.send(fact)
+
+@bot.command('dailygoal')
+async def dailygoal(ctx):
+    '''Una volta chiamato il comando dailygoal, il programma ti darà un obiettivo giornaliero che ti aiuti a migliorare l'ambiente intorno a te'''
+    goal = get_daily_goal()
+    await ctx.send(goal)
+
+@bot.command('commandlist')
+async def commandlist(ctx):
+    '''Una volta chiamato il comando commandlist, il programma elencherà tutti i comandi disponibili'''
+    commands = [command.name for command in bot.commands]
+    await ctx.send("Comandi disponibili: " + ", ".join(commands))
+
+@bot.command('Ecovideo')
+async def video(ctx):
+    '''Una volta chiamato il comando video, il programma ti darà un video inerente all'ecologia!'''
+    await ctx.send("Ecco un video sull'ecologia!")
+    video = random.choice(VideoList)
+    await ctx.send(video)
+
+bot.run(settings["TOKEN"])
